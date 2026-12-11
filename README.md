@@ -1,116 +1,98 @@
 <img src="common/src/main/resources/assets/lithium/lithium-icon.png" width="128">
 
-# Lithium
+# Lithium4Mac
 
-Lithium is a free and open-source Minecraft mod which works to optimize many areas of the game in order to provide
-better overall performance. It works on both the **client and server**, and **doesn't require the mod to be installed
-on both sides**.
+Lithium4Mac is an Apple silicon optimized fork of
+[Lithium](https://github.com/CaffeineMC/lithium), the free and open-source
+Minecraft performance mod by CaffeineMC. It optimizes many areas of the game
+to provide better overall performance on Mac, without changing any game
+mechanics or visuals — it just makes the game run faster.
 
-## 📥 Downloads & Installation
+It works on both the **client and server**, and **doesn't require the mod to
+be installed on both sides**.
 
-Download Lithium from [Modrinth](https://modrinth.com/mod/lithium) or
-[CurseForge](https://www.curseforge.com/minecraft/mc-mods/lithium).
+## Requirements
 
-Lithium supports two mod loaders: Fabric and the NeoForge. You can use a launcher
-(e.g. the [Modrinth launcher](https://modrinth.com/app)) to install lithium. Alternatively, you can install lithium
-manually by placing lithium's jar-file in the `mods` folder of your game after you have installed the
-corresponding mod loader.
+- An Apple silicon Mac (M1 or later)
+- Java 25 to build from source
+- Fabric or NeoForge mod loader, matching the artifact you built
 
-### 📝 Why Choose Lithium?
+## Installation
 
-Lithium is the perfect drop-in mod for players who want more performance without affecting their gameplay.
-It doesn't change any game mechanics or visuals, it just makes the game run faster. Lithium is compatible with
-most other mods, so you can use it alongside your favorite mods without any issues.
-
-If you do encounter an issue where Lithium deviates from the norm or does not work with another mod, please don't
-hesitate to [📬 open an issue](https://github.com/CaffeineMC/lithium/issues). Before opening a new issue, please check
-using the search tool that your issue has not already been created, and that if
-there is a suitable template for the issue you are opening, that it is filled out entirely. We will provide workarounds
-and fixes for issues as soon as possible.
-
-### F3 overlay refresh rate
-
-Lithium refreshes F3 debug text at most five times per second during normal play. The text stays visible
-between updates, and debug charts keep their normal refresh rate. To restore vanilla text updates,
-set `mixin.client_debug=false` in `config/lithium.properties`.
-
-### Optional chunk render distance cap
-
-Add `-Dlithium.maxRenderDistance=8` to the Minecraft client's **JVM arguments** and restart the game
-to cap the effective render distance at 8 chunks. Choose any whole number of at least 2.
-Lower video settings and server limits still apply, and the saved video setting is preserved.
+There are no prebuilt downloads yet — build from source (see
+[Building from sources](#building-from-sources) below) and place the
+resulting jar in your `mods` folder.
 
 ### Optional NEON acceleration
 
-On Apple silicon, add `--add-modules=jdk.incubator.vector` to Minecraft's **JVM arguments** to enable NEON
-for chunk palette repacking and bounding-box filtering in crowded entity sections. Apply the flag to the JVM that
-runs the world (the client for singleplayer or the dedicated server for multiplayer). Collision filtering uses
-scalar checks in smaller sections and when almost all sampled candidates overlap. You can disable the collision
-path alone with `-Dlithium.simd.entityCollision=false`. The F3 overlay shows the local process's SIMD status.
+On Apple silicon, add `--add-modules=jdk.incubator.vector` to Minecraft's
+**JVM arguments** to enable NEON acceleration for chunk palette repacking
+and bounding-box filtering in crowded entity sections. Apply the flag to the
+JVM that runs the world (the client for singleplayer, or the dedicated
+server for multiplayer). The F3 overlay shows the local process's SIMD
+status. Everywhere else, and whenever NEON is unavailable, Lithium4Mac falls
+back to the normal scalar code paths.
 
-### 🌟 Support the Development
+## What's different from upstream
 
-Lithium is actively developed by 2No2Name since JellySquid has stepped down from active development in 2020.
-Several other contributors have also helped with the development of Lithium, and we are grateful for 
-[their contributions](https://github.com/CaffeineMC/lithium-fabric/graphs/contributors).
+- **NEON-accelerated chunk palette packing** — vectorized repacking of chunk
+  palettes (4–12 bit) on Apple silicon.
+- **NEON-accelerated entity collision filtering** — bounding-box checks in
+  crowded entity sections are vectorized, with scalar checks in smaller
+  sections and when almost all sampled candidates overlap. Disable this path
+  alone with `-Dlithium.simd.entityCollision=false`.
+- **F3 overlay refresh rate** — debug text refreshes at most five times per
+  second during normal play; the text stays visible between updates and
+  debug charts keep their normal refresh rate. Set
+  `mixin.client_debug=false` in `config/lithium.properties` to restore
+  vanilla text updates.
+- **Optional render-distance cap** — add `-Dlithium.maxRenderDistance=8` to
+  the client's JVM arguments and restart to cap the effective render
+  distance at 8 chunks (any whole number ≥ 2). Video settings and server
+  limits still apply, and the saved setting is preserved.
 
-If you would like to support the development of Lithium, you can do so by joining the community and contributing to the
-project, or by signing up on patreon:
+## Issues
 
-|                                                                                | Author     | Role             | Links                                   |
-|--------------------------------------------------------------------------------|:-----------|:-----------------|:----------------------------------------|
-| ![2No2Name's Avatar](https://avatars3.githubusercontent.com/u/50278648?s=32)   | 2No2Name   | Developer        | [Patreon](https://patreon.com/2No2Name) |
-| ![jellysquid3's Avatar](https://avatars3.githubusercontent.com/u/1363084?s=32) | JellySquid | Former Developer |                                         |
+If you hit a bug or a mod incompatibility, please
+[open an issue](https://github.com/Neonwave175/Lithium4Mac-ARM/issues) and
+check first that it hasn't already been reported.
 
+## Configuration
 
-### 💬 Join the CaffeineMC Community
+No configuration is necessary out of the box. Lithium is made of many
+largely independent optimizations, so problematic ones can be disabled
+individually; optimizations with known major issues are disabled by default.
+For the full list of options, see the
+[configuration file summary](lithium-mixin-config.md).
 
-We have an [official Discord community](https://jellysquid.me/discord) for all of our projects. By joining, you can:
-- Get installation help and technical support with all of our mods 
-- Be notified of the latest developments as they happen
-- Get involved and collaborate with the rest of our team
-- ... and just hang out with the rest of our community.
+## Building from sources
 
----
+Lithium4Mac uses the [Gradle build tool](https://gradle.org/) with Java 25:
 
-### ⚙️ Configuration
+```sh
+./gradlew build
+```
 
-Out of the box, no additional configuration is necessary once the mod has been installed.
-Lithium is made of a collection of vastly different optimizations. Very few optimizations depend on each other, enabling
-you to resolve mod compatibility issues by disabling problematic optimizations. Optimizations are disabled by
-default if there is a major issue with them that has not yet been resolved.
+On Windows, use `gradlew.bat` instead. The mod jars are produced in each
+module's `build/libs` directory. The NEON compile flag
+(`--add-modules=jdk.incubator.vector`) is already wired into the build.
 
-As such, an empty config file simply means you'd like to use the
-default configuration, which includes all stable optimizations by default.
-For the list of options, see the [configuration file summary](lithium-mixin-config.md).
+## Original authors
 
-### 🛠️ Bleeding-edge builds (unstable)
+Lithium was created by **JellySquid** and has been actively developed by
+**2No2Name** since JellySquid stepped down from active development in 2020.
+Many other contributors have helped along the way — we are grateful for
+[their contributions](https://github.com/CaffeineMC/lithium/graphs/contributors).
 
-[![GitHub build status](https://github.com/CaffeineMC/lithium-fabric/actions/workflows/gradle.yml/badge.svg)](https://github.com/CaffeineMC/lithium-fabric/actions/workflows/gradle.yml)
+| | Author | Role | Links |
+|:-:|:-------|:-----|:------|
+| ![2No2Name's Avatar](https://avatars3.githubusercontent.com/u/50278648?s=32) | 2No2Name | Developer | [Patreon](https://patreon.com/2No2Name) |
+| ![jellysquid3's Avatar](https://avatars3.githubusercontent.com/u/1363084?s=32) | JellySquid | Former Developer (original author) | |
 
-If you are a player who is looking to get your hands on the latest **bleeding-edge changes for testing**, consider
-taking a look at the automated builds produced through
-our [GitHub Actions workflow](https://github.com/CaffeineMC/lithium-fabric/actions/workflows/gradle.yml?query=event%3Apush)
-. This workflow automatically runs every time a change is pushed to the repository, and as such, the builds it produces
-will generally reflect the latest snapshot of development.
+Lithium4Mac is a fork of that work, maintained for Apple silicon Macs. All
+original authors keep their full credit above.
 
-Bleeding edge builds will often include unfinished code that hasn't been extensively tested. That code may introduce
-incomplete features, bugs, crashes, and all other kinds of weird issues. You **should not use these bleeding edge builds**
-unless you know what you are doing and are comfortable with software debugging. If you report issues using these builds,
-we will expect that this is the case. Caveat emptor.
+## License
 
----
-
-### 🛠️ Building from sources
-
-Lithium uses the [Gradle build tool](https://gradle.org/) and can be built with the `gradle build` command. The build
-artifacts (production binaries and their source bundles) can be found in the `build/mods` directory.
-
-The [Gradle wrapper](https://docs.gradle.org/current/userguide/gradle_wrapper.html#sec:using_wrapper) is provided for ease of use and will automatically download and install the
-appropriate version of Gradle for the project build. To use the Gradle wrapper, substitute `gradle` in build commands
-with `./gradlew.bat` (Windows) or `./gradlew` (macOS and Linux).
-
-### 📜 License
-
-Lithium is licensed under GNU LGPLv3, a free and open-source license. For more information, please see the
-[license file](LICENSE.md).
+Lithium4Mac is licensed under the GNU LGPLv3, the same license as upstream
+Lithium. For more information, please see the [license file](LICENSE.md).
