@@ -1,0 +1,36 @@
+Lithium checkout information
+Captured: 2026-12-11 17:19:54 IST
+
+Repository:  https://github.com/CaffeineMC/lithium.git
+Branch:      develop
+Mod version: mc26.3-0.26.4
+Tag:         mc26.3-0.26.4
+Describe:    mc26.3-0.26.4-dirty
+
+Commit:      f328cc536946a633b91788398353fbf0ac250e8b
+Short hash:  f328cc53
+Subject:     Bump Mod Version
+Author:      2No2Name <2No2Name@web.de>
+Date:        2026-11-19 15:39:09 +0100
+
+Position:    0 ahead / 0 behind origin/develop (HEAD == origin/develop)
+
+Working tree at capture: dirty
+
+Modified tracked files:
+ M README.md
+ M build.gradle.kts
+ M common/src/main/java/net/caffeinemc/mods/lithium/mixin/chunk/serialization/PalettedContainerMixin.java
+ M common/src/main/java/net/caffeinemc/mods/lithium/mixin/entity/collisions/unpushable_cramming/EntityMixin.java
+ M common/src/main/java/net/caffeinemc/mods/lithium/mixin/entity/collisions/unpushable_cramming/EntitySectionMixin.java
+ M common/src/main/resources/lithium.mixins.json
+ M fabric/build.gradle.kts
+ M fabric/src/gametest/resources/fabric.mod.json
+
+Untracked files:
+?? common/src/main/java/net/caffeinemc/mods/lithium/common/entity/pushable/CollisionBounds.java
+?? common/src/main/java/net/caffeinemc/mods/lithium/common/world/chunk/ChunkPalettePacking.java
+?? common/src/main/java/net/caffeinemc/mods/lithium/mixin/chunk/serialization/DebugScreenOverlayMixin.java
+?? common/src/main/java/net/caffeinemc/mods/lithium/mixin/client_debug/
+?? common/src/main/java/net/caffeinemc/mods/lithium/mixin/client_render_distance/
+?? fabric/src/gametest/java/net/caffeinemc/mods/lithium/fabric/gametest/DenseEntityCollisionTest.java
