@@ -33,6 +33,27 @@ server for multiplayer). The F3 overlay shows the local process's SIMD
 status. Everywhere else, and whenever NEON is unavailable, Lithium4Mac falls
 back to the normal scalar code paths.
 
+## JVM flags
+
+Add these to Minecraft's **JVM arguments** and restart the game. All of them
+are optional — without them, Lithium4Mac runs with its normal scalar paths.
+
+| Flag | What it does | Default | Applies to |
+|:-----|:-------------|:--------|:-----------|
+| `--add-modules=jdk.incubator.vector` | Enables NEON (Vector API) acceleration for chunk palette packing and entity collision filtering on Apple silicon | Off — scalar fallback | The JVM that runs the world (client in singleplayer, dedicated server in multiplayer) |
+| `-Dlithium.simd.entityCollision=false` | Disables the NEON entity-collision filtering only; palette packing stays vectorized | Enabled whenever NEON is available | Client & server |
+| `-Dlithium.maxRenderDistance=8` | Caps the effective render distance at 8 chunks (any whole number ≥ 2); your saved video setting is untouched | Unset — no cap | Client only |
+| `-Dlithium.test.disable_all_mixins=true` | Disables all Lithium mixins (for isolating mod-compatibility issues) | Off | Developers / tests only |
+
+Example — everything on, collision filtering scalar, render distance capped at 8:
+
+```
+--add-modules=jdk.incubator.vector -Dlithium.simd.entityCollision=false -Dlithium.maxRenderDistance=8
+```
+
+> Note: `mixin.client_debug=false` is **not** a JVM flag. It goes in
+> `config/lithium.properties` (see [Configuration](#configuration)).
+
 ## What's different from upstream
 
 - **NEON-accelerated chunk palette packing** — vectorized repacking of chunk
